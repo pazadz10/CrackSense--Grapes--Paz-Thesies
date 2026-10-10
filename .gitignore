@@ -1,0 +1,19 @@
+# Claude Code session
+.claude/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# Office lock files
+~$*
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS / Windows
+.DS_Store
+Thumbs.db
