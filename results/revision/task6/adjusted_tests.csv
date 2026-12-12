@@ -1,0 +1,4 @@
+outcome,n,OLS_F_Cluster,OLS_p_Cluster,OLS_F_Year,OLS_p_Year,Mixed(1|year)_p_Cluster,Mixed(1|VineID)_p_Cluster
+Healthy %,58,4.129,0.0215,2.836,0.0676,0.0194,0.082
+Severity,58,4.382,0.0173,3.632,0.0333,0.0171,0.1429
+End-firmness,58,14.63,0.0,11.895,0.0001,0.0,0.0
