@@ -1,0 +1,4 @@
+source,selected_model,acc,f1
+"notebook (test-F1 selection, tight grid)",RF,0.6,0.562
+"notebook (inner-CV selection, tight grid)",GB,0.6,0.508
+"pipeline.py (inner-CV selection, looser grid)",XGBoost,0.5,0.493
