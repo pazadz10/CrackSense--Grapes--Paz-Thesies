@@ -1,0 +1,4 @@
+year,n_obs,n_vines,LR_Treatment_main,df,p_Treatment,LR_Treatment_x_Week,p_TxW
+2023,516,20,40.56,3,0.0,30.94,0.0
+2024,299,20,29.28,3,0.0,64.05,0.0
+2025,280,20,32.78,3,0.0,30.0,0.0

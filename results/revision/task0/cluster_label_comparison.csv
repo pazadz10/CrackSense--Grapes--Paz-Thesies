@@ -1,0 +1,4 @@
+target,saved_n,revised_n,overlap,raw_match_pct,ARI
+SWP,58,58,58,100.0,1.0
+SC,58,58,58,29.3,0.95
+Firmness,59,59,59,28.8,1.0
