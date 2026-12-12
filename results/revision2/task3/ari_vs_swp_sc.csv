@@ -1,0 +1,7 @@
+variant,n_vs_SWP,ARI_vs_SWP,n_vs_SC,ARI_vs_SC
+MDS_fixed,44,0.1,43,0.067
+MDS_fixed_N1,45,0.043,43,-0.032
+MDS_fixed_N2,43,0.179,42,0.081
+TG,40,-0.006,39,-0.003
+TG_N1,42,-0.021,41,-0.012
+TG_N2,37,-0.016,36,-0.029

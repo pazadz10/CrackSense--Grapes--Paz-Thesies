@@ -1,0 +1,37 @@
+variant,outcome,n,p_cluster_adj,p_year_adj
+MDS_fixed,Healthy %,45,0.0903,0.0793
+MDS_fixed,Severity,45,0.1077,0.0451
+MDS_fixed,End-firmness,45,0.0111,0.0001
+MDS_fixed,Berry Weight,45,0.0075,0.0514
+MDS_fixed,Total Weight,45,0.3492,0.1646
+MDS_fixed,Clusters/vine,45,0.3278,0.1587
+MDS_fixed_N1,Healthy %,45,0.8578,0.2301
+MDS_fixed_N1,Severity,45,0.8786,0.1353
+MDS_fixed_N1,End-firmness,45,0.0635,0.0014
+MDS_fixed_N1,Berry Weight,44,0.0485,0.8167
+MDS_fixed_N1,Total Weight,45,0.0926,0.0037
+MDS_fixed_N1,Clusters/vine,45,0.4107,0.155
+MDS_fixed_N2,Healthy %,44,0.0266,0.073
+MDS_fixed_N2,Severity,44,0.0312,0.051
+MDS_fixed_N2,End-firmness,44,0.0465,0.0034
+MDS_fixed_N2,Berry Weight,44,0.0008,0.039
+MDS_fixed_N2,Total Weight,44,0.5104,0.0831
+MDS_fixed_N2,Clusters/vine,44,0.8461,0.1623
+TG,Healthy %,41,0.0,0.0
+TG,Severity,41,0.0,0.0
+TG,End-firmness,41,0.0,0.0
+TG,Berry Weight,41,0.0,0.0
+TG,Total Weight,41,0.0,0.0
+TG,Clusters/vine,41,0.0,0.0
+TG_N1,Healthy %,43,0.0789,0.0226
+TG_N1,Severity,43,0.0433,0.0072
+TG_N1,End-firmness,43,0.5578,0.0036
+TG_N1,Berry Weight,43,0.4524,0.2989
+TG_N1,Total Weight,43,0.1639,0.021
+TG_N1,Clusters/vine,43,0.0739,0.3009
+TG_N2,Healthy %,38,0.1027,0.1027
+TG_N2,Severity,38,0.0508,0.0508
+TG_N2,End-firmness,38,0.0029,0.0029
+TG_N2,Berry Weight,38,0.508,0.508
+TG_N2,Total Weight,38,0.0678,0.0678
+TG_N2,Clusters/vine,38,0.0392,0.0392

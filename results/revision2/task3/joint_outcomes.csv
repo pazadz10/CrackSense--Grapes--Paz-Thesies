@@ -1,0 +1,5 @@
+variant,outcome,n,p_cluster_adj,p_year_adj
+JOINT,Healthy %,44,0.019,0.1857
+JOINT,Severity,44,0.0163,0.111
+JOINT,End-firmness,44,0.0,0.0004
+JOINT,Berry Weight,44,0.0,0.0246
