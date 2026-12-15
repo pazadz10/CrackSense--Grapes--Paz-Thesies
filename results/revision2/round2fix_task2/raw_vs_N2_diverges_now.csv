@@ -1,0 +1,10 @@
+year,variable,r_raw,r_N2_fixed,differ
+2023,MDS_fixed,-0.121,-0.167,True
+2023,TG,0.095,-0.081,True
+2023,SM40,0.524,0.483,True
+2024,MDS_fixed,-0.165,-0.132,True
+2024,TG,0.176,0.041,True
+2024,SM40,0.268,0.244,True
+2025,MDS_fixed,-0.279,-0.279,False
+2025,TG,-0.082,0.035,True
+2025,SM40,0.469,0.45,True

@@ -1,0 +1,37 @@
+variant,outcome,n,p_cluster_adj,p_year_adj,alias_flag,p_cluster_adj_reported
+MDS_fixed,Healthy %,45,0.0903,0.0793,ok,0.0903
+MDS_fixed,Severity,45,0.1077,0.0451,ok,0.1077
+MDS_fixed,End-firmness,45,0.0111,0.0001,ok,0.0111
+MDS_fixed,Berry Weight,45,0.0075,0.0514,ok,0.0075
+MDS_fixed,Total Weight,45,0.3492,0.1646,ok,0.3492
+MDS_fixed,Clusters/vine,45,0.3278,0.1587,ok,0.3278
+MDS_fixed_N1,Healthy %,45,0.8578,0.2301,ok,0.8578
+MDS_fixed_N1,Severity,45,0.8786,0.1353,ok,0.8786
+MDS_fixed_N1,End-firmness,45,0.0635,0.0014,ok,0.0635
+MDS_fixed_N1,Berry Weight,44,0.0485,0.8167,ok,0.0485
+MDS_fixed_N1,Total Weight,45,0.0926,0.0037,ok,0.0926
+MDS_fixed_N1,Clusters/vine,45,0.4107,0.155,ok,0.4107
+MDS_fixed_N2,Healthy %,44,0.0266,0.073,ok,0.0266
+MDS_fixed_N2,Severity,44,0.0312,0.051,ok,0.0312
+MDS_fixed_N2,End-firmness,44,0.0465,0.0034,ok,0.0465
+MDS_fixed_N2,Berry Weight,44,0.0008,0.039,ok,0.0008
+MDS_fixed_N2,Total Weight,44,0.5104,0.0831,ok,0.5104
+MDS_fixed_N2,Clusters/vine,44,0.8461,0.1623,ok,0.8461
+TG,Healthy %,41,0.0,0.0,ALIASED (both ~0),aliased with year
+TG,Severity,41,0.0,0.0,ALIASED (both ~0),aliased with year
+TG,End-firmness,41,0.0,0.0,ALIASED (both ~0),aliased with year
+TG,Berry Weight,41,0.0,0.0,ALIASED (both ~0),aliased with year
+TG,Total Weight,41,0.0,0.0,ALIASED (both ~0),aliased with year
+TG,Clusters/vine,41,0.0,0.0,ALIASED (both ~0),aliased with year
+TG_N1,Healthy %,43,0.0789,0.0226,ok,0.0789
+TG_N1,Severity,43,0.0433,0.0072,ok,0.0433
+TG_N1,End-firmness,43,0.5578,0.0036,ok,0.5578
+TG_N1,Berry Weight,43,0.4524,0.2989,ok,0.4524
+TG_N1,Total Weight,43,0.1639,0.021,ok,0.1639
+TG_N1,Clusters/vine,43,0.0739,0.3009,ok,0.0739
+TG_N2,Healthy %,38,0.1027,0.1027,ok,0.1027
+TG_N2,Severity,38,0.0508,0.0508,ok,0.0508
+TG_N2,End-firmness,38,0.0029,0.0029,likely aliased,aliased with year
+TG_N2,Berry Weight,38,0.508,0.508,ok,0.508
+TG_N2,Total Weight,38,0.0678,0.0678,ok,0.0678
+TG_N2,Clusters/vine,38,0.0392,0.0392,likely aliased,aliased with year

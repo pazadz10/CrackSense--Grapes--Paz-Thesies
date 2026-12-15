@@ -1,0 +1,5 @@
+step,dropped_at_step,remaining
+raw,0,56
+drop Green,0,56
+interpolate(limit=2) + dropna,7,49
+IQR outlier (Q3+1·IQR),4,45

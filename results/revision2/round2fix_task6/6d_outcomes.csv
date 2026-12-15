@@ -1,0 +1,7 @@
+outcome,n,p_cluster_adj,p_year_adj
+Healthy%,50,0.5801,0.0399
+Severity,50,0.5365,0.0215
+Firmness,50,0.9804,0.0001
+BerryWeight,49,0.2353,0.2102
+TotalWeight,50,0.3116,0.0203
+ClustersPerVine,50,0.0754,0.292

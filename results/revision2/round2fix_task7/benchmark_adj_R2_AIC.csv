@@ -1,0 +1,29 @@
+outcome,predictor,n,adj_R2,AIC,delta_R2,delta_AIC
+Firmness,Year only (baseline),60,0.263,97.39,0.0,0.0
+Firmness,(a) SWP_profile,58,0.508,74.23,0.245,-23.16
+Firmness,(b) SWP_season_mean,60,0.504,74.58,0.241,-22.81
+Firmness,(c) SWP_late_mean,60,0.458,79.85,0.195,-17.54
+Firmness,(d) CI_Psi_stem,60,0.536,70.5,0.274,-26.89
+Firmness,(e) Treatment,60,0.479,80.15,0.217,-17.24
+Firmness,(f) MDS_N2_profile,43,0.332,66.89,0.069,-30.5
+BerryWeight,Year only (baseline),59,0.021,159.49,0.0,0.0
+BerryWeight,(a) SWP_profile,57,0.549,110.38,0.528,-49.11
+BerryWeight,(b) SWP_season_mean,59,0.641,101.16,0.621,-58.33
+BerryWeight,(c) SWP_late_mean,59,0.516,118.88,0.495,-40.61
+BerryWeight,(d) CI_Psi_stem,59,0.568,112.16,0.547,-47.33
+BerryWeight,(e) Treatment,59,0.507,122.67,0.486,-36.82
+BerryWeight,(f) MDS_N2_profile,43,0.221,106.2,0.2,-53.29
+HealthyPct,Year only (baseline),60,0.06,510.23,0.0,0.0
+HealthyPct,(a) SWP_profile,58,0.151,490.71,0.091,-19.51
+HealthyPct,(b) SWP_season_mean,60,0.256,497.19,0.195,-13.04
+HealthyPct,(c) SWP_late_mean,60,0.284,494.83,0.224,-15.4
+HealthyPct,(d) CI_Psi_stem,60,0.153,504.97,0.092,-5.26
+HealthyPct,(e) Treatment,60,0.188,505.12,0.127,-5.11
+HealthyPct,(f) MDS_N2_profile,43,0.091,366.07,0.03,-144.15
+Severity,Year only (baseline),60,0.078,60.13,0.0,0.0
+Severity,(a) SWP_profile,58,0.174,55.11,0.096,-5.02
+Severity,(b) SWP_season_mean,60,0.278,46.39,0.2,-13.74
+Severity,(c) SWP_late_mean,60,0.308,43.84,0.23,-16.29
+Severity,(d) CI_Psi_stem,60,0.163,55.27,0.085,-4.86
+Severity,(e) Treatment,60,0.216,54.0,0.138,-6.13
+Severity,(f) MDS_N2_profile,43,0.132,44.37,0.054,-15.76
