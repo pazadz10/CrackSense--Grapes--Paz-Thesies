@@ -1,0 +1,11 @@
+task,model,accuracy,macro_f1,log_loss,brier
+SWP k=3,Random Forest,0.7,0.69,0.911,0.545
+SWP k=3,XGBoost,0.5,0.493,1.028,0.641
+SWP k=3,Gradient Boosting,0.55,0.447,0.939,0.625
+SWP k=3,Logistic Regression,0.5,0.493,1.383,0.694
+SWP k=3,Reference (train class frequencies),0.35,0.173,1.193,0.721
+SC k=3,Random Forest,0.6,0.578,0.947,0.568
+SC k=3,XGBoost,0.7,0.689,0.885,0.491
+SC k=3,Gradient Boosting,0.55,0.537,1.129,0.577
+SC k=3,Logistic Regression,0.55,0.5,1.109,0.596
+SC k=3,Reference (train class frequencies),0.35,0.173,1.113,0.676
