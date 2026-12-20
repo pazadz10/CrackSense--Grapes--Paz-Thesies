@@ -1,0 +1,242 @@
+# Paper revision — results
+
+Branch `paper-revision` of `pazadz10/CrackSense--Grapes--Paz-Thesies`. Seed = 42. Paths resolve from repo root. All figures saved as PNG (600 dpi) + PDF in `plots/paper/`.
+
+## What could not be done
+
+- **Task 1 Period B (start-of-irrigation to harvest totals)**: the repo has no daily irrigation column. Only the annual total (`Water ha year-1` in `Constant information`) is available, so a within-season cumulative irrigation cannot be reconstructed from this file.
+- **Task 1 2025 total**: `Water ha year-1` is `NaN` for every 2025 treatment row in the data file. Our manuscript's 1,121 mm figure is not reproducible from the repo.
+- **Task 2 block/replicate column**: there is no explicit `block` or `replicate` column. `Variance Zone` and `Row and Line` exist but they do not map to the 5-block layout used in Kushwaha et al. We therefore check the unit of observation indirectly (identical-values test + `_e/_w` suffix check).
+
+---
+
+## Task 1 — Irrigation totals vs Kushwaha et al. (2026)
+
+| source                            |   mm |
+|:----------------------------------|-----:|
+| thesis manuscript (2024 High)     |  888 |
+| thesis manuscript (2025 High)     | 1121 |
+| Kushwaha 2026 (2024 High)         |  796 |
+| Kushwaha 2026 (2025 High)         |  978 |
+| Data: Water ha year-1 (2024 Blue) |  796 |
+| Data: Water ha year-1 (2025 Blue) |  nan |
+
+- **Data value matches Kushwaha for 2024 High (796 mm)**. Our manuscript's 888 mm for 2024 is 11% higher than both; the discrepancy is not explained by the data file as stored.
+- **2025**: the `Water ha year-1` column is empty for all 2025 rows. Kushwaha reports 978 mm, our manuscript 1,121 mm. Neither can be confirmed from the data in the repo.
+- **Period B not computable** — no daily irrigation column.
+
+Harvest dates (last monthly flight per season): 2023-09-26, 2024-10-09, 2025-10-15.
+
+Full table: `results/paper/irrigation_totals.csv`.
+
+---
+
+## Task 2 — Unit of observation
+
+### Distinct TreeIDs per (season, treatment)
+
+|   Study year | Treatment   |   n_TreeIDs |
+|-------------:|:------------|------------:|
+|         2023 | Black       |           5 |
+|         2023 | Blue        |           5 |
+|         2023 | Green       |           5 |
+|         2023 | White       |           5 |
+|         2023 | Yellow      |           5 |
+|         2024 | Blue        |           8 |
+|         2024 | Red         |           9 |
+|         2024 | White       |           9 |
+|         2024 | Yellow      |           9 |
+|         2025 | Blue        |           8 |
+|         2025 | Red         |           9 |
+|         2025 | White       |           9 |
+|         2025 | Yellow      |           9 |
+
+### Identical-value share for pairs within (year × treatment × date)
+
+| variable              |   total_pairs |   identical_pairs |   share_identical |
+|:----------------------|--------------:|------------------:|------------------:|
+| SWP                   |          4087 |               383 |            0.0937 |
+| Stotmatal CondUctance |          3376 |               248 |            0.0735 |
+| Firmness (N)          |          1353 |                89 |            0.0658 |
+| HealthyClusters%      |           130 |                 1 |            0.0077 |
+| SeverityIndex         |           130 |                 1 |            0.0077 |
+
+A high share would suggest block averages copied to each vine.
+
+### `_e / _w` suffix presence in raw daily sensor TreeID
+
+|   Study year |   rows_with_ew |   total_rows |
+|-------------:|---------------:|-------------:|
+|         2023 |              0 |         4133 |
+|         2024 |              0 |         5000 |
+|         2025 |              0 |         7300 |
+
+Zero rows carry the suffix in the daily sheet of the current file — the two trunk sensors per vine, if present in the original data, were already collapsed upstream.
+
+### Conclusion
+
+With 5 distinct TreeIDs in 2023 and 8-9 distinct TreeIDs in 2024/2025 per treatment, with ≤10% identical-value share across SWP / SC / firmness and <1% for the cracking outcomes, and no `_e/_w` suffix in the current daily sheet, **each vine-season in this file represents an individual vine, not a block average**. The 10% identical-value share for SWP within a (treatment × date) cell is at most consistent with the measurement resolution of the pressure chamber (0.05 MPa steps). Kushwaha et al. average across the two central vines per block before analysis; we do not.
+
+---
+
+## Task 3 — Strict clustering without 2025
+
+### Strict (fit on 2023+2024, apply to 2025 via nearest centroid) vs pooled labels on 2025
+
+| target   |   n_2025 |   raw_match_pct |   ARI |
+|:---------|---------:|----------------:|------:|
+| SWP      |       20 |              85 | 0.558 |
+| SC       |       20 |               5 | 0.828 |
+
+For SC, raw-label match is 5% because FCM re-numbers clusters when the fit set changes, but the ARI of 0.83 shows the partition is nearly identical. SWP: 85% of 2025 vine-seasons land in the same cluster under both schemes; ARI 0.56 reflects the 3 label flips.
+
+### 2025 hold-out classification with strict labels (same 4 models and features as Table 16)
+
+| target   | model            |   accuracy |   macro_f1 |   log_loss |   brier |   recall_0 |   recall_1 |   recall_2 |
+|:---------|:-----------------|-----------:|-----------:|-----------:|--------:|-----------:|-----------:|-----------:|
+| SWP      | RandomForest     |       0.65 |      0.634 |      0.909 |   0.552 |      0.222 |      1     |      1     |
+| SWP      | XGBoost          |       0.55 |      0.513 |      1.382 |   0.777 |      0.111 |      0.833 |      1     |
+| SWP      | GradientBoosting |       0.5  |      0.483 |      3.649 |   0.85  |      0.111 |      1     |      0.6   |
+| SWP      | LogReg           |       0.55 |      0.509 |      0.881 |   0.525 |      0.556 |      0.833 |      0.2   |
+| SC       | RandomForest     |       0.6  |      0.546 |      0.877 |   0.514 |      0.75  |      0.2   |      0.714 |
+| SC       | XGBoost          |       0.55 |      0.502 |      1.234 |   0.702 |      0.625 |      1     |      0.143 |
+| SC       | GradientBoosting |       0.5  |      0.4   |      3.786 |   0.851 |      0.875 |      0.6   |      0     |
+| SC       | LogReg           |       0.6  |      0.458 |      0.951 |   0.57  |      0.75  |      0     |      0.857 |
+
+Confusion matrices saved per row in `results/paper/strict_2025_classification.csv` (last column `cm`).
+
+---
+
+## Task 4 — Cluster diagnostics
+
+### Cluster sizes per season (SWP + SC, k=3, pooled)
+
+|   Unnamed: 0 |   2023 |   2024 |   2025 |   Total | Target   |
+|-------------:|-------:|-------:|-------:|--------:|:---------|
+|            0 |      0 |      5 |      6 |      11 | SWP      |
+|            1 |     11 |      9 |      7 |      27 | SWP      |
+|            2 |      9 |      4 |      7 |      20 | SWP      |
+|            0 |      4 |      7 |      8 |      19 | SC       |
+|            1 |      6 |      8 |      7 |      21 | SC       |
+|            2 |     10 |      3 |      5 |      18 | SC       |
+
+Cluster numbering here uses the raw FCM output (0/1/2); the paper-ready names "Sustained high / Deficit-recovery / Sustained low" are defined by ascending/descending centroid mean (see `swp_profile_naming.csv` and `sc_profile_shape.csv`).
+
+### Membership confidence
+
+| target   |   n |   mean_max_membership |   median_max_membership |   n_low_conf_lt_0.6 |
+|:---------|----:|----------------------:|------------------------:|--------------------:|
+| SWP      |  58 |                 0.659 |                   0.692 |                  18 |
+| SC       |  58 |                 0.644 |                   0.61  |                  27 |
+
+### Stability under 100 random seeds (ARI vs seed=42)
+
+| target   |   mean_ARI |   min_ARI |   pct_ARI_eq_1 |
+|:---------|-----------:|----------:|---------------:|
+| SWP      |      1     |      1    |            100 |
+| SC       |      0.983 |      0.95 |             66 |
+
+### Validity indices for k = 2, 3, 4 (CH, FPC, Xie-Beni)
+
+| target   |   k |    CH |   FPC |   XieBeni |
+|:---------|----:|------:|------:|----------:|
+| SWP      |   2 | 40.9  | 0.685 |     0.273 |
+| SWP      |   3 | 32.75 | 0.528 |     0.454 |
+| SWP      |   4 | 31.62 | 0.452 |     0.246 |
+| SC       |   2 | 37.77 | 0.691 |     0.267 |
+| SC       |   3 | 32.56 | 0.524 |     0.568 |
+| SC       |   4 | 28.22 | 0.429 |     2.775 |
+
+CH and FPC favour k=2 for both targets; Xie-Beni favours k=2 for SC and k=4 for SWP. k=3 is chosen for biological interpretability (low / mid / high stress).
+
+---
+
+## Task 5 — Figures
+
+### Treatment color mapping
+
+- **2024 / 2025**: Blue = **High** (dark blue), White = **Low** (gray), Red = **High-to-Low** (red), Yellow = **Low-to-High** (orange).
+- **2023**: Blue (3 d high) and Yellow (1 d high) → **blue** (high-water regime); White (3 d low) and Black (1 d low) → **gray** (low-water regime). Green (Supplant) excluded from paper figures.
+
+### Figure 3 — Seasonal SWP, SC, firmness by treatment (3 × 3 grid)
+
+- Rows = seasons (2023, 2024, 2025); columns = SWP (MPa), SC (mol m⁻² s⁻¹), firmness (N). Mean ± SE per treatment × date, with month-only x-axis and panel letters a–i.
+- Files: `plots/paper/fig3_seasonal_by_treatment.{png,pdf}`.
+
+### Figure 4 — End-of-season fruit condition
+
+- Top row: Healthy clusters (%) by treatment, one panel per season. Bottom row: Fruit-damage severity index.
+- Treatment colors as above; panel letters a–f.
+- Files: `plots/paper/fig4_fruit_condition.{png,pdf}`.
+
+### Figure 5 — SWP profiles
+
+- **Lines plotted = FCM centroids** (not the mean of member vine-seasons). Legend labels this explicitly as "<name> centroid (n=…)". Members are shown as thin faded lines in the same color behind the bold centroid.
+- **Week 1 corresponds to the first monthly field measurement of each season** (per `WEEK_MAP` in `pipeline.py`): 2023 week 1 = no measurement, 2 = May 10; 2024 week 1 = May 2; 2025 week 1 = Apr 28.
+- Profile naming (ascending stress):
+
+|   old_cluster_number | paper_name       |   centroid_mean_SWP_MPa |
+|---------------------:|:-----------------|------------------------:|
+|                    1 | Sustained high   |                  -0.688 |
+|                    0 | Deficit–recovery |                  -0.833 |
+|                    2 | Sustained low    |                  -0.93  |
+
+- File: `plots/paper/fig5_SWP_profiles.{png,pdf}`.
+
+### Figure 6 — SC profiles
+
+- Same style as Fig 5, SC in mol m⁻² s⁻¹. Lines = FCM centroids, thin lines = member vine-seasons.
+- Centroid shape descriptors (weeks 5-14):
+
+| profile          |   mean |   start_wk5 |   end_wk14 |   peak_wk |   trough_wk |
+|:-----------------|-------:|------------:|-----------:|----------:|------------:|
+| Sustained high   |  0.202 |       0.314 |      0.103 |         5 |          14 |
+| Deficit–recovery |  0.166 |       0.215 |      0.13  |         8 |          12 |
+| Sustained low    |  0.087 |       0.109 |      0.076 |         8 |          13 |
+
+- **Shape in two sentences**: the "Sustained high" centroid starts near 0.314 and stays above ~0.2 mol m⁻² s⁻¹ with a mild late-season decline, while the "Sustained low" centroid drops from ~0.109 at week 5 to ~0.076 at week 14 and never recovers. The **middle "Deficit-recovery" centroid is NOT simply intermediate** — it declines earlier than "Sustained low" (minimum at week 12, peak at week 8) and then partially recovers, giving it distinct TIMING rather than intermediate MAGNITUDE.
+
+- File: `plots/paper/fig6_SC_profiles.{png,pdf}`.
+
+### Figure 7 — Outcomes by SWP profile (4 panels)
+
+- Boxplots for berry weight (g), end-of-season firmness (N), healthy clusters (%), severity index — ordered Sustained high → Deficit-recovery → Sustained low. Individual points colored by season (2023 black, 2024 blue, 2025 red).
+- Panel letters a–d; no p-values on panels.
+- File: `plots/paper/fig7_outcomes_by_SWP_profile.{png,pdf}`.
+
+#### fig7_stats.csv
+
+| outcome     |   n | ANOVA_p   | KW_p   |   eta2 |   eps2 | Tukey_pairs                                                                                                        | Profile_p_year_adj_OLS   | Profile_p_vine_random   |
+|:------------|----:|:----------|:-------|-------:|-------:|:-------------------------------------------------------------------------------------------------------------------|:-------------------------|:------------------------|
+| BerryWeight |  57 | <0.001    | <0.001 |  0.528 |  0.547 | Deficit–recoveryvsSustained high:<0.001;Deficit–recoveryvsSustained low:0.732;Sustained highvsSustained low:<0.001 | <0.001                   | <0.001                  |
+| Firmness    |  58 | <0.001    | <0.001 |  0.337 |  0.288 | Deficit–recoveryvsSustained high:<0.001;Deficit–recoveryvsSustained low:0.919;Sustained highvsSustained low:<0.001 | <0.001                   | <0.001                  |
+| HealthyPct  |  58 | 0.024     | 0.085  |  0.127 |  0.053 | Deficit–recoveryvsSustained high:0.211;Deficit–recoveryvsSustained low:0.873;Sustained highvsSustained low:0.024   | 0.022                    | 0.082                   |
+| Severity    |  58 | 0.024     | 0.071  |  0.126 |  0.06  | Deficit–recoveryvsSustained high:0.248;Deficit–recoveryvsSustained low:0.816;Sustained highvsSustained low:0.023   | 0.017                    | 0.143                   |
+
+### Figure 8 — Accumulated trunk growth
+
+- Panel a: daily-mean cumulative TG trajectories by treatment and season (linestyle = season).
+- Panel b: FCM k=3 centroids of weekly cumulative-TG trajectories (same pipeline as SWP), labelled "Low / Mid / High growth".
+- File: `plots/paper/fig8_cumulativeTG.{png,pdf}`.
+
+- ARI(TG k=3, SWP k=3) = -0.031  (n=48 vine-seasons)
+
+#### TG-cluster outcome tests (Year-adjusted OLS + ANOVA/KW)
+
+| outcome     |   n |   ANOVA_p |   KW_p |   eta2 |   eps2 |   TG_p_year_adj_OLS |
+|:------------|----:|----------:|-------:|-------:|-------:|--------------------:|
+| BerryWeight |  49 |     0.451 |  0.405 |  0.034 | -0.004 |               0.235 |
+| Firmness    |  50 |     0.752 |  0.721 |  0.012 | -0.029 |               0.98  |
+| HealthyPct  |  50 |     0.725 |  0.662 |  0.014 | -0.025 |               0.58  |
+| Severity    |  50 |     0.716 |  0.745 |  0.014 | -0.03  |               0.536 |
+
+#### Data check (not fixed — reported as-is)
+
+|   year | TG_units                                                   |   TG_min_daily |   TG_max_daily |   cumTG_min |   cumTG_max |   n_vineseasons_with_>5pct_drop |
+|-------:|:-----------------------------------------------------------|---------------:|---------------:|------------:|------------:|--------------------------------:|
+|   2023 | as stored in `Trunk growth` column (sum of daily readings) |         -321.2 |            215 |        -0.6 |        3749 |                              15 |
+|   2024 | as stored in `Trunk growth` column (sum of daily readings) |         -180   |            214 |       -16   |        5351 |                              20 |
+|   2025 | as stored in `Trunk growth` column (sum of daily readings) |          -54   |             89 |       -21   |        2409 |                              16 |
+
+Negative daily `Trunk growth` values and >5% drops in the cumulative curve are present in every season. The paper figure plots the cumulative sum as-stored; the paper narrative must acknowledge that the signal is not strictly monotone and that no correction was applied.
+

@@ -1,0 +1,8 @@
+metric,value
+"n_TreeIDs per (year, treatment)","[{'Study year': 2023, 'Treatment': 'Black', 'n_TreeIDs': 5}, {'Study year': 2023, 'Treatment': 'Blue', 'n_TreeIDs': 5}, {'Study year': 2023, 'Treatment': 'Green', 'n_TreeIDs': 5}, {'Study year': 2023, 'Treatment': 'White', 'n_TreeIDs': 5}, {'Study year': 2023, 'Treatment': 'Yellow', 'n_TreeIDs': 5}, {'Study year': 2024, 'Treatment': 'Blue', 'n_TreeIDs': 8}, {'Study year': 2024, 'Treatment': 'Red', 'n_TreeIDs': 9}, {'Study year': 2024, 'Treatment': 'White', 'n_TreeIDs': 9}, {'Study year': 2024, 'Treatment': 'Yellow', 'n_TreeIDs': 9}, {'Study year': 2025, 'Treatment': 'Blue', 'n_TreeIDs': 8}, {'Study year': 2025, 'Treatment': 'Red', 'n_TreeIDs': 9}, {'Study year': 2025, 'Treatment': 'White', 'n_TreeIDs': 9}, {'Study year': 2025, 'Treatment': 'Yellow', 'n_TreeIDs': 9}]"
+identical-value share (SWP),0.0937
+identical-value share (SC),0.0735
+identical-value share (Firmness),0.0658
+identical-value share (Healthy %),0.0077
+identical-value share (Severity),0.0077
+_e/_w suffix in raw TreeID (daily),"{2023.0: {'rows_with_ew': 0, 'total_rows': 4133}, 2024.0: {'rows_with_ew': 0, 'total_rows': 5000}, 2025.0: {'rows_with_ew': 0, 'total_rows': 7300}}"

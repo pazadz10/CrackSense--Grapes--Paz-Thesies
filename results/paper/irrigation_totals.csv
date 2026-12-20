@@ -1,0 +1,13 @@
+Study year,Treatment,Water_ha_yr,HarvestDate,period_A_value_mm,period_B_value_mm,period_A_start,period_A_end,period_B_start,period_B_end,harvest_source
+2023,Black,5180,2023-09-26,5180,,2023-01-01,2023-12-31,n/a (no daily irrigation column),2023-09-26,last monthly flight date per season
+2023,Blue,8500,2023-09-26,8500,,2023-01-01,2023-12-31,n/a (no daily irrigation column),2023-09-26,last monthly flight date per season
+2023,White,5210,2023-09-26,5210,,2023-01-01,2023-12-31,n/a (no daily irrigation column),2023-09-26,last monthly flight date per season
+2023,Yellow,8420,2023-09-26,8420,,2023-01-01,2023-12-31,n/a (no daily irrigation column),2023-09-26,last monthly flight date per season
+2024,Blue,796,2024-10-09,796,,2024-01-01,2024-12-31,n/a (no daily irrigation column),2024-10-09,last monthly flight date per season
+2024,Red,532,2024-10-09,532,,2024-01-01,2024-12-31,n/a (no daily irrigation column),2024-10-09,last monthly flight date per season
+2024,White,376,2024-10-09,376,,2024-01-01,2024-12-31,n/a (no daily irrigation column),2024-10-09,last monthly flight date per season
+2024,Yellow,645,2024-10-09,645,,2024-01-01,2024-12-31,n/a (no daily irrigation column),2024-10-09,last monthly flight date per season
+2025,Blue,,2025-10-15,,,2025-01-01,2025-12-31,n/a (no daily irrigation column),2025-10-15,last monthly flight date per season
+2025,Red,,2025-10-15,,,2025-01-01,2025-12-31,n/a (no daily irrigation column),2025-10-15,last monthly flight date per season
+2025,White,,2025-10-15,,,2025-01-01,2025-12-31,n/a (no daily irrigation column),2025-10-15,last monthly flight date per season
+2025,Yellow,,2025-10-15,,,2025-01-01,2025-12-31,n/a (no daily irrigation column),2025-10-15,last monthly flight date per season

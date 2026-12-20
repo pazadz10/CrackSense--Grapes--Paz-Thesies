@@ -1,0 +1,4 @@
+year,TG_units,TG_min_daily,TG_max_daily,cumTG_min,cumTG_max,n_vineseasons_with_>5pct_drop
+2023,as stored in `Trunk growth` column (sum of daily readings),-321.2,215.0,-0.6,3749.0,15
+2024,as stored in `Trunk growth` column (sum of daily readings),-180.0,214.0,-16.0,5351.0,20
+2025,as stored in `Trunk growth` column (sum of daily readings),-54.0,89.0,-21.0,2409.0,16

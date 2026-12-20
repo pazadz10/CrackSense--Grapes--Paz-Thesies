@@ -1,0 +1,5 @@
+outcome,n,ANOVA_p,KW_p,eta2,eps2,Tukey_pairs,Profile_p_year_adj_OLS,Profile_p_vine_random
+BerryWeight,57,<0.001,<0.001,0.528,0.547,Deficit–recoveryvsSustained high:<0.001;Deficit–recoveryvsSustained low:0.732;Sustained highvsSustained low:<0.001,<0.001,<0.001
+Firmness,58,<0.001,<0.001,0.337,0.288,Deficit–recoveryvsSustained high:<0.001;Deficit–recoveryvsSustained low:0.919;Sustained highvsSustained low:<0.001,<0.001,<0.001
+HealthyPct,58,0.024,0.085,0.127,0.053,Deficit–recoveryvsSustained high:0.211;Deficit–recoveryvsSustained low:0.873;Sustained highvsSustained low:0.024,0.022,0.082
+Severity,58,0.024,0.071,0.126,0.06,Deficit–recoveryvsSustained high:0.248;Deficit–recoveryvsSustained low:0.816;Sustained highvsSustained low:0.023,0.017,0.143

@@ -1,0 +1,1 @@
+ARI(TG k=3, SWP k=3) = -0.031  (n=48 vine-seasons)

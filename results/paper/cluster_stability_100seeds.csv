@@ -1,0 +1,3 @@
+target,mean_ARI,min_ARI,pct_ARI_eq_1
+SWP,1.0,1.0,100.0
+SC,0.983,0.95,66.0
