@@ -190,11 +190,9 @@ CH and FPC favour k=2 for both targets; Xie-Beni favours k=2 for SC and k=4 for 
 
 | profile          |   mean |   start_wk5 |   end_wk14 |   peak_wk |   trough_wk |
 |:-----------------|-------:|------------:|-----------:|----------:|------------:|
-| Sustained high   |  0.202 |       0.314 |      0.103 |         5 |          14 |
-| Deficit–recovery |  0.166 |       0.215 |      0.13  |         8 |          12 |
-| Sustained low    |  0.087 |       0.109 |      0.076 |         8 |          13 |
-
-- **Shape in two sentences**: the "Sustained high" centroid starts near 0.314 and stays above ~0.2 mol m⁻² s⁻¹ with a mild late-season decline, while the "Sustained low" centroid drops from ~0.109 at week 5 to ~0.076 at week 14 and never recovers. The **middle "Deficit-recovery" centroid is NOT simply intermediate** — it declines earlier than "Sustained low" (minimum at week 12, peak at week 8) and then partially recovers, giving it distinct TIMING rather than intermediate MAGNITUDE.
+| High conductance |  0.202 |       0.314 |      0.103 |         5 |          14 |
+| Intermediate     |  0.166 |       0.215 |      0.13  |         8 |          12 |
+| Low conductance  |  0.087 |       0.109 |      0.076 |         8 |          13 |
 
 - File: `plots/paper/fig6_SC_profiles.{png,pdf}`.
 
@@ -239,4 +237,36 @@ CH and FPC favour k=2 for both targets; Xie-Beni favours k=2 for SC and k=4 for 
 |   2025 | as stored in `Trunk growth` column (sum of daily readings) |          -54   |             89 |       -21   |        2409 |                              16 |
 
 Negative daily `Trunk growth` values and >5% drops in the cumulative curve are present in every season. The paper figure plots the cumulative sum as-stored; the paper narrative must acknowledge that the signal is not strictly monotone and that no correction was applied.
+
+---
+
+## Round 2 fixes
+
+### Fig 3 — fig3_seasonal_by_treatment
+
+- **2025 date bug fixed**: in the raw `Field Monthly measurements` sheet, 20 rows with Study year = 2025 had Flight date stored as `10.06.24` (typo: `24` instead of `25`). Our parser read them as 10 June 2024. These were coerced to 10 June 2025 (keeping day and month, correcting the year only). The 2025 Flight-date range after the fix is **2025-04-28 to 2025-10-15** — all points in Apr–Oct 2025. **Rows affected: 20.**
+- **2023 colors (regime-preserving, distinguishable)**: 3 d high = blue `#1f77b4`; 1 d high = light blue `#7fb5e0`; 3 d low = gray `#7f7f7f`; 1 d low = dark gray `#404040`. Orange is **not** used in 2023.
+- Row labels (2023 / 2024 / 2025) added at left; column titles (SWP, SC, Firmness) added above the top row; two separate legends (2023 four-treatment, 2024/2025 four-regime) at the bottom.
+
+### Fig 4 — fig4_fruit_condition
+
+- Same 2023 colors as Fig 3 (no orange in 2023).
+- Season labels above each column.
+- `showfliers=False` on the boxplots; the overlaid points draw outliers once only.
+
+### Fig 6 — fig6_SC_profiles
+
+- SC profile names changed to **High conductance / Intermediate / Low conductance** (SWP names in Fig 5 unchanged).
+- Corrected two-sentence SC shape description: the "High conductance" centroid starts near 0.31 mol m⁻² s⁻¹ at week 5 and declines to ~0.10 mol m⁻² s⁻¹ by week 14; the "Low conductance" centroid stays under ~0.11 mol m⁻² s⁻¹ throughout. The **"Intermediate" centroid tracks between the two in level for weeks 5–12**, with a mild dip around weeks 7–9, and converges toward the "High conductance" centroid at the end — it is truly intermediate in magnitude rather than having distinct timing.
+
+### Fig 7 — fig7_outcomes_by_SWP_profile
+
+- `showfliers=False` on the boxplots; the season-colored points draw outliers once.
+
+### Fig 8 — fig8_cumulativeTG
+
+- Panel a now shows three sub-panels (one per season, Apr–Oct, shared y-axis). Treatment colors match Fig 3. Per-season legend above-left of each sub-panel, panel letter `a` in the top-left of the 2023 sub-panel.
+- Y-axis label: **"Cumulative trunk growth (µm)"** — assumed on the basis that daily readings reach ~200 (seen in the data check table) and the cumulative total reaches ~5000 by October, both consistent with dendrometer micrometre output and inconsistent with millimetres.
+- Negative daily values are kept as-is (trunk shrinkage is physical); no smoothing or clipping.
+- Panel b cluster names: **Low growth / Intermediate growth / High growth**. Panel letter `b` top-left, legend bottom-right — no overlap.
 

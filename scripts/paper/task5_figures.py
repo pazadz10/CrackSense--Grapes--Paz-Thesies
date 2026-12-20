@@ -20,20 +20,22 @@ import warnings; warnings.filterwarnings('ignore')
 OUT_P = os.path.join(ROOT, 'plots', 'paper'); os.makedirs(OUT_P, exist_ok=True)
 OUT_R = os.path.join(ROOT, 'results', 'paper'); os.makedirs(OUT_R, exist_ok=True)
 
-# ── Treatment color mapping (paper revision style) ──────────────────────
-COLORS = {
-    # 2024/2025 names (canonical)
-    'Blue':   '#1f77b4',  # High
-    'White':  '#7f7f7f',  # Low  (gray)
-    'Red':    '#d62728',  # High-to-Low
-    'Yellow': '#ff7f0e',  # Low-to-High
-    # 2023 vine-level treatments mapped to the comparable 2024/25 regime color
-    'Black':  '#7f7f7f',  # 1-day-low  -> comparable to Low (gray)
-    'Green':  '#2ca02c',  # Supplant (only used if we end up plotting)
-}
+# ── Treatment color mapping (paper revision Round 2) ───────────────────
+# 2024 / 2025 regime colors
+COLORS_2024 = {'Blue':'#1f77b4', 'White':'#7f7f7f', 'Red':'#d62728', 'Yellow':'#ff7f0e'}
+# 2023 vine-level colors (Round 2 — distinguishable within regime)
+COLORS_2023 = {'Blue':'#1f77b4',    # 3 d high -> blue
+               'Yellow':'#7fb5e0',  # 1 d high -> light blue
+               'White':'#7f7f7f',   # 3 d low  -> gray
+               'Black':'#404040',   # 1 d low  -> dark gray
+               'Green':'#2ca02c'}
+def color_for(year, trt):
+    return (COLORS_2023 if year == 2023 else COLORS_2024).get(trt, 'black')
 LABEL_2024 = {'Blue':'High','White':'Low','Red':'High-to-Low','Yellow':'Low-to-High'}
-LABEL_2023 = {'Blue':'3 d high (→High)','White':'3 d low (→Low)','Yellow':'1 d high (→High)',
-              'Black':'1 d low (→Low)','Green':'Supplant'}
+LABEL_2023 = {'Blue':'3 d high','Yellow':'1 d high','White':'3 d low','Black':'1 d low',
+              'Green':'Supplant'}
+# Back-compat for cumulative-TG & fig6 which key by COLORS[name] later
+COLORS = {**COLORS_2024, 'Black':'#404040'}
 
 def savefig(fig, name):
     fig.savefig(os.path.join(OUT_P, name+'.png'), dpi=600, bbox_inches='tight')
@@ -46,6 +48,20 @@ monthly = load_monthly()
 monthly.columns = monthly.columns.str.strip()
 daily   = load_daily()
 
+# Round 2 fix: 20 rows with Study year=2025 have `Flight date` parsed as 2024-06-10
+# because the raw string was `10.06.24` (year typo). Coerce every 2025-study-year
+# row whose parsed date year != 2025 into the correct 2025 date.
+n_date_bug = int((monthly['Study year']==2025).sum()
+                 - ((monthly['Study year']==2025) & (monthly['Flight date'].dt.year==2025)).sum())
+if n_date_bug:
+    mask = (monthly['Study year']==2025) & (monthly['Flight date'].dt.year != 2025)
+    monthly.loc[mask, 'Flight date'] = monthly.loc[mask, 'Flight date'].apply(
+        lambda d: d.replace(year=2025) if pd.notna(d) else d)
+    print(f'Date-bug fix: moved {n_date_bug} 2025-study-year rows to 2025 calendar year.')
+# Recompute the 2025 min/max to confirm
+_sub25 = monthly[monthly['Study year']==2025]
+print(f'2025 date range after fix: {_sub25["Flight date"].min().date()} -> {_sub25["Flight date"].max().date()}')
+
 # ===========================================================================
 # FIG 3 — seasonal SWP, SC, firmness by treatment, one row per season
 # ===========================================================================
@@ -53,39 +69,54 @@ print('\n=== Fig 3: seasonal SWP/SC/firmness by treatment ===')
 
 def panel_seasonal(ax, monthly, year, varcol, ylabel):
     sub = monthly[monthly['Study year']==year].copy()
-    sub = sub[sub['Treatment']!='Green'] if year!=2023 else sub.copy()  # keep Green optionally
-    sub = sub[sub['Treatment']!='Green']  # per paper revision: match 24/25 treatments
+    sub = sub[sub['Treatment']!='Green']
     for trt, g in sub.dropna(subset=[varcol,'Flight date']).groupby('Treatment'):
         agg = g.groupby('Flight date')[varcol].agg(['mean','sem']).reset_index()
-        label = LABEL_2024.get(trt, LABEL_2023.get(trt, trt))
+        label = LABEL_2024.get(trt, '') if year!=2023 else LABEL_2023.get(trt, trt)
         ax.errorbar(agg['Flight date'], agg['mean'], yerr=agg['sem'].fillna(0),
-                    marker='o', ms=4, lw=1.5, capsize=3, color=COLORS.get(trt, 'black'), label=label)
-    ax.set_ylabel(ylabel)
+                    marker='o', ms=4, lw=1.5, capsize=3,
+                    color=color_for(year, trt), label=label)
+    if ylabel: ax.set_ylabel(ylabel)
     ax.grid(alpha=0.3)
     ax.xaxis.set_major_locator(mdates.MonthLocator())
     ax.xaxis.set_major_formatter(mdates.DateFormatter('%b'))
 
-fig, axes = plt.subplots(3, 3, figsize=(16, 11), sharex=False)
-PANEL_LETTERS = [list('abc'), list('def'), list('ghi')]
 TARGETS = [('SWP','SWP (MPa)'),
            ('Stotmatal CondUctance','SC (mol m⁻² s⁻¹)'),
            ('Firmness (N)','Firmness (N)')]
+TARGET_TITLES = ['SWP','SC','Firmness']
+PANEL_LETTERS = [list('abc'), list('def'), list('ghi')]
+
+fig, axes = plt.subplots(3, 3, figsize=(16.5, 12), sharex=False)
 for i, year in enumerate([2023, 2024, 2025]):
     for j, (var, ylab) in enumerate(TARGETS):
         ax = axes[i, j]
-        panel_seasonal(ax, monthly, year, var, ylab if i==0 else '')
+        panel_seasonal(ax, monthly, year, var, ylab if j==0 else '')
+        if i == 0:
+            ax.set_title(TARGET_TITLES[j], fontsize=13, pad=10)
         if i < 2: ax.set_xlabel('')
         else:     ax.set_xlabel('Month')
-        ax.text(0.02, 0.95, PANEL_LETTERS[i][j], transform=ax.transAxes,
-                fontsize=14, fontweight='bold', va='top')
+        ax.text(0.03, 0.95, PANEL_LETTERS[i][j], transform=ax.transAxes,
+                fontsize=14, fontweight='bold', va='top',
+                bbox=dict(boxstyle='round,pad=0.2', fc='white', ec='none', alpha=0.85))
 
-# Collect legend handles once
-hdl, lbl = {}, []
-for ax in axes.flatten():
-    for h, l in zip(*ax.get_legend_handles_labels()):
-        if l not in hdl: hdl[l] = h
-fig.legend(list(hdl.values()), list(hdl.keys()), loc='lower center', ncol=len(hdl), fontsize=10, frameon=False)
-fig.tight_layout(rect=[0, 0.04, 1, 1])
+# Season labels at the left of each row
+for i, year in enumerate([2023, 2024, 2025]):
+    pos = axes[i, 0].get_position()
+    fig.text(0.015, (pos.y0+pos.y1)/2, str(year), rotation=90,
+             fontsize=14, fontweight='bold', va='center', ha='center')
+
+# Two separate legends: one for 2023, one for 2024-25
+h23 = [plt.Line2D([0],[0], marker='o', color=COLORS_2023[t], lw=2, label=LABEL_2023[t])
+       for t in ['Blue','Yellow','White','Black']]
+h2425 = [plt.Line2D([0],[0], marker='o', color=COLORS_2024[t], lw=2, label=LABEL_2024[t])
+         for t in ['Blue','Yellow','Red','White']]
+leg1 = fig.legend(handles=h23, loc='lower left', bbox_to_anchor=(0.08, 0.005),
+                  title='2023 treatments', ncol=4, fontsize=10, frameon=False)
+fig.add_artist(leg1)
+fig.legend(handles=h2425, loc='lower right', bbox_to_anchor=(0.98, 0.005),
+           title='2024 / 2025 treatments', ncol=4, fontsize=10, frameon=False)
+fig.tight_layout(rect=[0.035, 0.06, 1, 1])
 savefig(fig, 'fig3_seasonal_by_treatment')
 
 # ===========================================================================
@@ -101,30 +132,33 @@ hc = lastHC.merge(trt_map, on=['VineID','Year']).rename(columns={'HC':'y'})
 sv = lastSev.merge(trt_map, on=['VineID','Year']).rename(columns={'Sev':'y'})
 hc = hc[hc['Treatment']!='Green']; sv = sv[sv['Treatment']!='Green']
 
-fig, axes = plt.subplots(2, 3, figsize=(15, 8), sharey='row')
+fig, axes = plt.subplots(2, 3, figsize=(15, 8.5), sharey='row')
+PANEL_LETTERS_4 = [list('abc'), list('def')]
 for j, year in enumerate([2023, 2024, 2025]):
-    for i, (df, ylab, title) in enumerate([(hc, 'Healthy clusters (%)', 'a' if j==0 else ('b' if j==1 else 'c')),
-                                             (sv, 'Fruit-damage severity index',
-                                              'd' if j==0 else ('e' if j==1 else 'f'))]):
+    for i, (df, ylab) in enumerate([(hc, 'Healthy clusters (%)'),
+                                      (sv, 'Fruit-damage severity index')]):
         ax = axes[i, j]
         sub = df[df['Year']==year].copy()
         if sub.empty: ax.axis('off'); continue
-        order = [t for t in ['Blue','Yellow','Red','White','Black','Green'] if t in sub['Treatment'].unique()]
+        order = [t for t in ['Blue','Yellow','Red','White','Black'] if t in sub['Treatment'].unique()]
         data = [sub[sub['Treatment']==t]['y'].values for t in order]
-        box = ax.boxplot(data, patch_artist=True, widths=0.6,
+        box = ax.boxplot(data, patch_artist=True, widths=0.6, showfliers=False,
                           medianprops=dict(color='black', lw=1.2))
         for b, t in zip(box['boxes'], order):
-            b.set_facecolor(COLORS.get(t, 'lightgrey')); b.set_alpha(0.85)
+            b.set_facecolor(color_for(year, t)); b.set_alpha(0.75)
         for t_i, t in enumerate(order, start=1):
             y_vals = sub[sub['Treatment']==t]['y'].values
             ax.scatter(np.full_like(y_vals, t_i, dtype=float)+np.random.uniform(-0.1,0.1,len(y_vals)),
-                        y_vals, color='black', s=15, alpha=0.5, zorder=3)
+                        y_vals, color='black', s=15, alpha=0.6, zorder=3)
         label_map = LABEL_2024 if year!=2023 else LABEL_2023
         ax.set_xticks(range(1, len(order)+1))
         ax.set_xticklabels([label_map.get(t,t) for t in order], rotation=25, ha='right', fontsize=9)
         if j==0: ax.set_ylabel(ylab)
+        if i==0: ax.set_title(str(year), fontsize=13, pad=10)
         ax.grid(axis='y', alpha=0.3)
-        ax.text(0.02, 0.95, title, transform=ax.transAxes, fontsize=14, fontweight='bold', va='top')
+        ax.text(0.03, 0.95, PANEL_LETTERS_4[i][j], transform=ax.transAxes,
+                fontsize=14, fontweight='bold', va='top',
+                bbox=dict(boxstyle='round,pad=0.2', fc='white', ec='none', alpha=0.85))
 fig.tight_layout()
 savefig(fig, 'fig4_fruit_condition')
 
@@ -179,7 +213,8 @@ sc_mat = build_weekly_matrix(monthly, 'Stotmatal CondUctance')
 sc_out, sc_cntr, sc_u, dropped_sc, matf_sc = run_fcm(sc_mat, 3, week_cols=[5,6,7,8,9,10,11,12,13,14])
 cntr_mean_sc = sc_cntr.mean(axis=1)
 order_sc = np.argsort(-cntr_mean_sc)  # higher conductance = less stressed = high
-PROFILE_NAMES_SC = ['Sustained high','Deficit–recovery','Sustained low']
+PROFILE_NAMES_SC = ['High conductance','Intermediate','Low conductance']
+PROFILE_COLORS_SC = {'High conductance':'#1f77b4','Intermediate':'#ff7f0e','Low conductance':'#7f7f7f'}
 old_to_new_sc = {old:new for old,new in zip(order_sc, PROFILE_NAMES_SC)}
 
 fig, ax = plt.subplots(figsize=(10,6))
@@ -189,8 +224,8 @@ for i, new_name in enumerate(PROFILE_NAMES_SC):
     mask = sc_out['Cluster'].values == old_k
     members = matf_sc.values[mask]
     for member in members:
-        ax.plot(weeks_sc, member, color=PROFILE_COLORS[new_name], alpha=0.15, lw=0.8)
-    ax.plot(weeks_sc, sc_cntr[old_k], color=PROFILE_COLORS[new_name], lw=3,
+        ax.plot(weeks_sc, member, color=PROFILE_COLORS_SC[new_name], alpha=0.15, lw=0.8)
+    ax.plot(weeks_sc, sc_cntr[old_k], color=PROFILE_COLORS_SC[new_name], lw=3,
             marker='o', ms=5, label=f'{new_name} centroid (n={int(mask.sum())})')
 ax.set_xlabel('Week of season')
 ax.set_ylabel('Stomatal conductance (mol m⁻² s⁻¹)')
@@ -235,7 +270,7 @@ for idx, (col, label, df) in enumerate(outcomes):
     ax = axes[idx]
     mg = swp_df.merge(df, on=['VineID','Year']).dropna(subset=[col,'Profile'])
     data = [mg[mg['Profile']==p][col].values for p in PROFILE_ORDER]
-    box = ax.boxplot(data, patch_artist=True, widths=0.55,
+    box = ax.boxplot(data, patch_artist=True, widths=0.55, showfliers=False,
                       medianprops=dict(color='black',lw=1.5))
     for b, p in zip(box['boxes'], PROFILE_ORDER):
         b.set_facecolor(PROFILE_COLORS[p]); b.set_alpha(0.55)
@@ -337,23 +372,43 @@ trt_lookup = mon_trt.groupby('VineID')['Treatment'].first().to_dict()
 d['Treatment'] = d['VineID'].map(trt_lookup)
 d = d[d['Treatment']!='Green']
 
-# Panel a
-fig, axes = plt.subplots(1, 2, figsize=(16, 6))
-ax = axes[0]
-for (yr, trt), g in d.groupby(['Study year','Treatment']):
-    daily_mean = g.groupby('Date')['cumTG'].mean()
-    label_map = LABEL_2024 if yr!=2023 else LABEL_2023
-    lbl = f'{yr} {label_map.get(trt, trt)}'
-    linestyle = {2023:':', 2024:'-', 2025:'--'}[yr]
-    ax.plot(daily_mean.index, daily_mean.values, color=COLORS.get(trt,'black'),
-            ls=linestyle, lw=1.6, label=lbl)
-ax.set_xlabel('Month'); ax.set_ylabel('Cumulative trunk growth (mm or raw units — see data check)')
-ax.grid(alpha=0.3)
-ax.xaxis.set_major_locator(mdates.MonthLocator())
-ax.xaxis.set_major_formatter(mdates.DateFormatter('%b'))
-ax.text(0.02, 0.95, 'a', transform=ax.transAxes, fontsize=14, fontweight='bold', va='top')
-# Legend truncated — too many entries
-ax.legend(fontsize=7, ncol=2, frameon=False, loc='upper left')
+# Panel a — three season sub-panels sharing the y-axis
+fig = plt.figure(figsize=(17, 6.5))
+# Use a 1x4 grid: first 3 cells for seasons, last cell for panel b (will be a nested grid)
+import matplotlib.gridspec as gridspec
+outer = gridspec.GridSpec(1, 2, width_ratios=[2.2, 1], figure=fig, wspace=0.18)
+inner_a = gridspec.GridSpecFromSubplotSpec(1, 3, subplot_spec=outer[0], wspace=0.08)
+ax_a_axes = [fig.add_subplot(inner_a[0, j]) for j in range(3)]
+ax_b = fig.add_subplot(outer[1])
+
+for j, yr in enumerate([2023, 2024, 2025]):
+    ax = ax_a_axes[j]
+    sub = d[d['Study year']==yr]
+    for trt, g in sub.groupby('Treatment'):
+        if trt=='Green': continue
+        daily_mean = g.groupby('Date')['cumTG'].mean()
+        label_map = LABEL_2023 if yr==2023 else LABEL_2024
+        ax.plot(daily_mean.index, daily_mean.values, color=color_for(yr, trt),
+                lw=1.6, label=label_map.get(trt, trt))
+    ax.set_xlim(pd.Timestamp(f'{yr}-04-15'), pd.Timestamp(f'{yr}-10-15'))
+    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter('%b'))
+    ax.set_title(str(yr), fontsize=11)
+    ax.grid(alpha=0.3)
+    if j == 0:
+        ax.set_ylabel('Cumulative trunk growth (µm)')
+        ax.text(0.04, 0.95, 'a', transform=ax.transAxes, fontsize=14,
+                fontweight='bold', va='top',
+                bbox=dict(boxstyle='round,pad=0.2', fc='white', ec='none', alpha=0.85))
+    else:
+        ax.tick_params(axis='y', labelleft=False)
+    # Season-specific legend below each sub-panel
+    ax.legend(fontsize=7, loc='upper left', frameon=False, ncol=1)
+# Share y-axis across the three season sub-panels
+y_lo = min(ax.get_ylim()[0] for ax in ax_a_axes)
+y_hi = max(ax.get_ylim()[1] for ax in ax_a_axes)
+for ax in ax_a_axes: ax.set_ylim(y_lo, y_hi)
+ax = ax_b  # continue into panel b code below
 
 # Panel b: FCM cum-TG clusters (k=3)
 # Weekly matrix aligned to first-data week
@@ -373,12 +428,11 @@ cntr_tg, u_tg, *_ = fuzz.cluster.cmeans(mat_tgf.T.values, c=3, m=2, error=0.005,
                                          maxiter=1000, init=None, seed=SEED)
 lbl_tg = np.argmax(u_tg.T, axis=1)
 
-ax = axes[1]
 weeks_tg = np.array(mat_tgf.columns, dtype=int)
 # Order by overall cumTG mean (low → high)
-cm_order = np.argsort(cntr_tg.mean(axis=1))  # ascending = low to high
-tg_names = ['Low growth','Mid growth','High growth']
-tg_colors = {'Low growth':'#7f7f7f','Mid growth':'#ff7f0e','High growth':'#1f77b4'}
+cm_order = np.argsort(cntr_tg.mean(axis=1))
+tg_names = ['Low growth','Intermediate growth','High growth']
+tg_colors = {'Low growth':'#7f7f7f','Intermediate growth':'#ff7f0e','High growth':'#1f77b4'}
 for i, name in enumerate(tg_names):
     k = cm_order[i]
     mask = lbl_tg == k
@@ -387,9 +441,13 @@ for i, name in enumerate(tg_names):
         ax.plot(weeks_tg, member, color=tg_colors[name], alpha=0.15, lw=0.8)
     ax.plot(weeks_tg, cntr_tg[k], color=tg_colors[name], lw=3, marker='o', ms=4,
             label=f'{name} centroid (n={int(mask.sum())})')
-ax.set_xlabel('Week of season'); ax.set_ylabel('Cumulative trunk growth')
-ax.grid(alpha=0.3); ax.legend(frameon=False, loc='upper left')
-ax.text(0.02, 0.95, 'b', transform=ax.transAxes, fontsize=14, fontweight='bold', va='top')
+ax.set_xlabel('Week of season'); ax.set_ylabel('Cumulative trunk growth (µm)')
+ax.grid(alpha=0.3)
+# Panel letter in top-left; legend bottom-right so it doesn't cover it
+ax.text(0.04, 0.95, 'b', transform=ax.transAxes, fontsize=14,
+        fontweight='bold', va='top',
+        bbox=dict(boxstyle='round,pad=0.2', fc='white', ec='none', alpha=0.85))
+ax.legend(frameon=False, loc='lower right', fontsize=9)
 fig.tight_layout()
 savefig(fig, 'fig8_cumulativeTG')
 
