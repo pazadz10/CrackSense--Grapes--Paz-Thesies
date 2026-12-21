@@ -1,0 +1,13 @@
+outcome,label,phenotype,n,mean,ci_lo,ci_hi
+BerryWeight,Berry weight (g),Sustained high,26,8.286,8.023,8.549
+BerryWeight,Berry weight (g),Deficit–recovery,11,7.093,6.625,7.561
+BerryWeight,Berry weight (g),Sustained low,20,6.913,6.641,7.185
+Firmness,End-of-season firmness (N),Sustained high,27,2.64,2.403,2.878
+Firmness,End-of-season firmness (N),Deficit–recovery,11,1.87,1.699,2.04
+Firmness,End-of-season firmness (N),Sustained low,20,1.946,1.709,2.183
+HealthyPct,Healthy clusters (%),Sustained high,27,67.837,59.363,76.312
+HealthyPct,Healthy clusters (%),Deficit–recovery,11,77.911,69.436,86.385
+HealthyPct,Healthy clusters (%),Sustained low,20,80.991,76.937,85.045
+Severity,Fruit-damage severity index,Sustained high,27,1.62,1.414,1.827
+Severity,Fruit-damage severity index,Deficit–recovery,11,1.395,1.198,1.592
+Severity,Fruit-damage severity index,Sustained low,20,1.305,1.233,1.378

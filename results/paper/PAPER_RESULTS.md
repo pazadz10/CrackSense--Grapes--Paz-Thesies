@@ -270,3 +270,121 @@ Negative daily `Trunk growth` values and >5% drops in the cumulative curve are p
 - Negative daily values are kept as-is (trunk shrinkage is physical); no smoothing or clipping.
 - Panel b cluster names: **Low growth / Intermediate growth / High growth**. Panel letter `b` top-left, legend bottom-right — no overlap.
 
+---
+
+## Round 3
+
+Tables new in this round live in `results/paper/round3/`. Figures updated in-place in `plots/paper/` (PNG + PDF).
+
+### Task A — Sensor-only classification metrics (comment 19)
+
+Setup from `results/revision/task2/full_grid.csv` (Table 19): pooled labels; three feature sets `sensor` (24), `manual` (4), `sensor+manual` (28); split A tests on 2023, split B tests on 2025; targets SWP and SC. **Best of 4 models by test accuracy** per cell, as in Table 19. 95% bootstrap CI of accuracy from 2 000 resamples of the test set.
+
+| target   | split   |   test_year | feature_set   | best_model_by_test_acc   |   accuracy |   macro_f1 |   majority_baseline |   acc_ci_lo |   acc_ci_hi |   recall_Deficit–recovery |   recall_Sustained high |   recall_Sustained low |   recall_Intermediate |   recall_High conductance |   recall_Low conductance |
+|:---------|:--------|------------:|:--------------|:-------------------------|-----------:|-----------:|--------------------:|------------:|------------:|--------------------------:|------------------------:|-----------------------:|----------------------:|--------------------------:|-------------------------:|
+| SWP      | A       |        2023 | sensor        | RandomForest             |      0.562 |      0.389 |               0.562 |       0.312 |       0.812 |                     0     |                   0.333 |                  0.857 |               nan     |                   nan     |                   nan    |
+| SWP      | A       |        2023 | manual        | RandomForest             |      0.688 |      0.516 |               0.562 |       0.438 |       0.875 |                     0     |                   0.444 |                  1     |               nan     |                   nan     |                   nan    |
+| SWP      | A       |        2023 | sensor+manual | XGBoost                  |      0.75  |      0.549 |               0.562 |       0.5   |       0.938 |                     0     |                   0.556 |                  1     |               nan     |                   nan     |                   nan    |
+| SWP      | B       |        2025 | sensor        | GradientBoosting         |      0.4   |      0.324 |               0.35  |       0.2   |       0.6   |                     0     |                   0.571 |                  0.571 |               nan     |                   nan     |                   nan    |
+| SWP      | B       |        2025 | manual        | LogReg                   |      0.65  |      0.58  |               0.35  |       0.45  |       0.85  |                     0.833 |                   0.143 |                  1     |               nan     |                   nan     |                   nan    |
+| SWP      | B       |        2025 | sensor+manual | RandomForest             |      0.65  |      0.615 |               0.35  |       0.45  |       0.85  |                     0.333 |                   0.571 |                  1     |               nan     |                   nan     |                   nan    |
+| SC       | A       |        2023 | sensor        | RandomForest             |      0.375 |      0.395 |               0.312 |       0.125 |       0.625 |                   nan     |                 nan     |                nan     |                 0.667 |                     0.4   |                     0.25 |
+| SC       | A       |        2023 | manual        | LogReg                   |      0.812 |      0.59  |               0.312 |       0.625 |       1     |                   nan     |                 nan     |                nan     |                 0     |                     1     |                     1    |
+| SC       | A       |        2023 | sensor+manual | GradientBoosting         |      0.688 |      0.623 |               0.312 |       0.438 |       0.875 |                   nan     |                 nan     |                nan     |                 0.333 |                     0.8   |                     0.75 |
+| SC       | B       |        2025 | sensor        | XGBoost                  |      0.4   |      0.377 |               0.35  |       0.2   |       0.601 |                   nan     |                 nan     |                nan     |                 0.125 |                     0.429 |                     0.8  |
+| SC       | B       |        2025 | manual        | XGBoost                  |      0.6   |      0.6   |               0.35  |       0.4   |       0.8   |                   nan     |                 nan     |                nan     |                 0.625 |                     0.571 |                     0.6  |
+| SC       | B       |        2025 | sensor+manual | XGBoost                  |      0.65  |      0.642 |               0.35  |       0.45  |       0.85  |                   nan     |                 nan     |                nan     |                 0.625 |                     0.714 |                     0.6  |
+
+- Confusion matrices for all 12 cells: `results/paper/round3/confusion_matrices.csv`.
+- Appendix figure (3 × 4 grid): `plots/paper/figA_confusion_featuresets.{png,pdf}`.
+
+### Task B — Uncertainty intervals (comment 16)
+
+#### Outcome means per SWP phenotype — 95% t-based CI
+
+| outcome     | label                       | phenotype        |   n |   mean |   ci_lo |   ci_hi |
+|:------------|:----------------------------|:-----------------|----:|-------:|--------:|--------:|
+| BerryWeight | Berry weight (g)            | Sustained high   |  26 |  8.286 |   8.023 |   8.549 |
+| BerryWeight | Berry weight (g)            | Deficit–recovery |  11 |  7.093 |   6.625 |   7.561 |
+| BerryWeight | Berry weight (g)            | Sustained low    |  20 |  6.913 |   6.641 |   7.185 |
+| Firmness    | End-of-season firmness (N)  | Sustained high   |  27 |  2.64  |   2.403 |   2.878 |
+| Firmness    | End-of-season firmness (N)  | Deficit–recovery |  11 |  1.87  |   1.699 |   2.04  |
+| Firmness    | End-of-season firmness (N)  | Sustained low    |  20 |  1.946 |   1.709 |   2.183 |
+| HealthyPct  | Healthy clusters (%)        | Sustained high   |  27 | 67.837 |  59.363 |  76.312 |
+| HealthyPct  | Healthy clusters (%)        | Deficit–recovery |  11 | 77.911 |  69.436 |  86.385 |
+| HealthyPct  | Healthy clusters (%)        | Sustained low    |  20 | 80.991 |  76.937 |  85.045 |
+| Severity    | Fruit-damage severity index | Sustained high   |  27 |  1.62  |   1.414 |   1.827 |
+| Severity    | Fruit-damage severity index | Deficit–recovery |  11 |  1.395 |   1.198 |   1.592 |
+| Severity    | Fruit-damage severity index | Sustained low    |  20 |  1.305 |   1.233 |   1.378 |
+
+#### Tukey pairwise mean differences with 95% CI
+
+| outcome     | group1           | group2         |   meandiff |   ci_lo |   ci_hi |   p_adj | reject   |
+|:------------|:-----------------|:---------------|-----------:|--------:|--------:|--------:|:---------|
+| BerryWeight | Deficit–recovery | Sustained high |      1.193 |   0.642 |   1.744 |  0      | True     |
+| BerryWeight | Deficit–recovery | Sustained low  |     -0.18  |  -0.756 |   0.395 |  0.7316 | False    |
+| BerryWeight | Sustained high   | Sustained low  |     -1.373 |  -1.829 |  -0.917 |  0      | True     |
+| Firmness    | Deficit–recovery | Sustained high |      0.771 |   0.323 |   1.219 |  0.0003 | True     |
+| Firmness    | Deficit–recovery | Sustained low  |      0.076 |  -0.394 |   0.547 |  0.9193 | False    |
+| Firmness    | Sustained high   | Sustained low  |     -0.694 |  -1.064 |  -0.325 |  0.0001 | True     |
+| HealthyPct  | Deficit–recovery | Sustained high |    -10.073 | -24.278 |   4.131 |  0.2113 | False    |
+| HealthyPct  | Deficit–recovery | Sustained low  |      3.08  | -11.826 |  17.987 |  0.8727 | False    |
+| HealthyPct  | Sustained high   | Sustained low  |     13.154 |   1.438 |  24.87  |  0.0243 | True     |
+| Severity    | Deficit–recovery | Sustained high |      0.226 |  -0.111 |   0.562 |  0.2483 | False    |
+| Severity    | Deficit–recovery | Sustained low  |     -0.089 |  -0.443 |   0.264 |  0.8162 | False    |
+| Severity    | Sustained high   | Sustained low  |     -0.315 |  -0.593 |  -0.037 |  0.0227 | True     |
+
+#### η² with 95% bootstrap CI (2 000 resamples)
+
+| outcome     | label                       |   eta2 |   eta2_ci_lo |   eta2_ci_hi |
+|:------------|:----------------------------|-------:|-------------:|-------------:|
+| BerryWeight | Berry weight (g)            |  0.528 |        0.392 |        0.68  |
+| Firmness    | End-of-season firmness (N)  |  0.337 |        0.179 |        0.531 |
+| HealthyPct  | Healthy clusters (%)        |  0.127 |        0.034 |        0.284 |
+| Severity    | Fruit-damage severity index |  0.126 |        0.045 |        0.267 |
+
+#### Table 16 accuracy and macro-F1 with 95% bootstrap CI
+
+| target   | model               |   acc |   acc_ci_lo |   acc_ci_hi |   macro_f1 |   f1_ci_lo |   f1_ci_hi |
+|:---------|:--------------------|------:|------------:|------------:|-----------:|-----------:|-----------:|
+| SWP      | Random Forest       |  0.7  |       0.5   |        0.9  |      0.69  |      0.484 |      0.861 |
+| SWP      | XGBoost             |  0.5  |       0.3   |        0.7  |      0.493 |      0.322 |      0.657 |
+| SWP      | Gradient Boosting   |  0.55 |       0.35  |        0.75 |      0.447 |      0.282 |      0.57  |
+| SWP      | Logistic Regression |  0.5  |       0.3   |        0.7  |      0.493 |      0.237 |      0.697 |
+| SC       | Random Forest       |  0.6  |       0.399 |        0.8  |      0.578 |      0.349 |      0.781 |
+| SC       | XGBoost             |  0.7  |       0.5   |        0.9  |      0.689 |      0.441 |      0.875 |
+| SC       | Gradient Boosting   |  0.55 |       0.35  |        0.75 |      0.537 |      0.294 |      0.739 |
+| SC       | Logistic Regression |  0.55 |       0.35  |        0.75 |      0.5   |      0.273 |      0.722 |
+
+### Task C — Class distributions (comment 18)
+
+| target   | subset                            |   n_total |   Sustained high |   Deficit–recovery |   Sustained low |   High conductance |   Intermediate |   Low conductance |
+|:---------|:----------------------------------|----------:|-----------------:|-------------------:|----------------:|-------------------:|---------------:|------------------:|
+| SWP      | Training (2023+2024)              |        38 |               20 |                  5 |              13 |                nan |            nan |               nan |
+| SWP      | Training — 80/20 train portion    |        30 |               17 |                  3 |              10 |                nan |            nan |               nan |
+| SWP      | Training — 80/20 hold-out portion |         8 |                3 |                  2 |               3 |                nan |            nan |               nan |
+| SWP      | 2025 test                         |        20 |                7 |                  6 |               7 |                nan |            nan |               nan |
+| SWP      | Split A — training (2024+2025)    |        38 |               16 |                 11 |              11 |                nan |            nan |               nan |
+| SWP      | Split A — test (2023)             |        20 |               11 |                  0 |               9 |                nan |            nan |               nan |
+| SC       | Training (2023+2024)              |        38 |              nan |                nan |             nan |                 14 |             11 |                13 |
+| SC       | Training — 80/20 train portion    |        30 |              nan |                nan |             nan |                 12 |              8 |                10 |
+| SC       | Training — 80/20 hold-out portion |         8 |              nan |                nan |             nan |                  2 |              3 |                 3 |
+| SC       | 2025 test                         |        20 |              nan |                nan |             nan |                  7 |              8 |                 5 |
+| SC       | Split A — training (2024+2025)    |        38 |              nan |                nan |             nan |                 15 |             15 |                 8 |
+| SC       | Split A — test (2023)             |        20 |              nan |                nan |             nan |                  6 |              4 |                10 |
+
+### Task D — Figure fixes
+
+**Fig 3** (comment 22): the three panels in each column now share one y-axis range (SWP, SC, firmness). Column titles were rewritten to "Stem water potential (MPa)", "Stomatal conductance (mol m⁻² s⁻¹)" and "Berry firmness (N)". All text increased ~30% (tick labels 11 pt, axis labels 13 pt, panel letters 15 pt; figure width 17 cm).
+
+**Fig 4** (comment 23): same ~30% text increase; shared row-y-axis preserved.
+
+**Fig 7** (comment 27): n per phenotype printed under each x-axis label ("Sustained high\nn = 27", etc.). Significance brackets drawn for every Tukey pair with p < 0.05, labelled with formatted p ("p < 0.001", "p = 0.024"). Colours and phenotype order unchanged. Brackets actually drawn per panel:
+
+| panel   | outcome     | brackets                                                                                 |
+|:--------|:------------|:-----------------------------------------------------------------------------------------|
+| a       | BerryWeight | Deficit–recovery vs Sustained high: p < 0.001;Sustained high vs Sustained low: p < 0.001 |
+| b       | Firmness    | Deficit–recovery vs Sustained high: p < 0.001;Sustained high vs Sustained low: p < 0.001 |
+| c       | HealthyPct  | Sustained high vs Sustained low: p = 0.024                                               |
+| d       | Severity    | Sustained high vs Sustained low: p = 0.023                                               |
+

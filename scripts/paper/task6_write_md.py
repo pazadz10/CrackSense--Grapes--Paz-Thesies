@@ -181,4 +181,54 @@ with open(md, 'w', encoding='utf-8') as f:
     f.write('- Negative daily values are kept as-is (trunk shrinkage is physical); no smoothing or clipping.\n')
     f.write('- Panel b cluster names: **Low growth / Intermediate growth / High growth**. Panel letter `b` top-left, legend bottom-right — no overlap.\n\n')
 
+    # ──────── Round 3 ────────
+    f.write('---\n\n## Round 3\n\n')
+    f.write('Tables new in this round live in `results/paper/round3/`. Figures updated in-place in `plots/paper/` (PNG + PDF).\n\n')
+
+    # Task A
+    f.write('### Task A — Sensor-only classification metrics (comment 19)\n\n')
+    f.write('Setup from `results/revision/task2/full_grid.csv` (Table 19): pooled labels; three feature sets `sensor` (24), `manual` (4), `sensor+manual` (28); split A tests on 2023, split B tests on 2025; targets SWP and SC. **Best of 4 models by test accuracy** per cell, as in Table 19. 95% bootstrap CI of accuracy from 2 000 resamples of the test set.\n\n')
+    cls = load('round3/classification_by_featureset.csv')
+    if cls is not None:
+        cols = ['target','split','test_year','feature_set','best_model_by_test_acc',
+                'accuracy','macro_f1','majority_baseline','acc_ci_lo','acc_ci_hi'] + \
+               [c for c in cls.columns if c.startswith('recall_')]
+        f.write(cls[cols].to_markdown(index=False) + '\n\n')
+    f.write('- Confusion matrices for all 12 cells: `results/paper/round3/confusion_matrices.csv`.\n')
+    f.write('- Appendix figure (3 × 4 grid): `plots/paper/figA_confusion_featuresets.{png,pdf}`.\n\n')
+
+    # Task B
+    f.write('### Task B — Uncertainty intervals (comment 16)\n\n')
+    f.write('#### Outcome means per SWP phenotype — 95% t-based CI\n\n')
+    o_ci = load('round3/outcome_means_ci.csv')
+    if o_ci is not None:
+        f.write(o_ci.to_markdown(index=False) + '\n\n')
+    f.write('#### Tukey pairwise mean differences with 95% CI\n\n')
+    tk = load('round3/tukey_mean_diffs.csv')
+    if tk is not None:
+        f.write(tk.to_markdown(index=False) + '\n\n')
+    f.write('#### η² with 95% bootstrap CI (2 000 resamples)\n\n')
+    e2 = load('round3/eta2_bootstrap_ci.csv')
+    if e2 is not None:
+        f.write(e2.to_markdown(index=False) + '\n\n')
+    f.write('#### Table 16 accuracy and macro-F1 with 95% bootstrap CI\n\n')
+    t16 = load('round3/table16_ci.csv')
+    if t16 is not None:
+        f.write(t16.to_markdown(index=False) + '\n\n')
+
+    # Task C
+    f.write('### Task C — Class distributions (comment 18)\n\n')
+    cls_d = load('round3/class_distribution.csv')
+    if cls_d is not None:
+        f.write(cls_d.to_markdown(index=False) + '\n\n')
+
+    # Task D
+    f.write('### Task D — Figure fixes\n\n')
+    f.write('**Fig 3** (comment 22): the three panels in each column now share one y-axis range (SWP, SC, firmness). Column titles were rewritten to "Stem water potential (MPa)", "Stomatal conductance (mol m⁻² s⁻¹)" and "Berry firmness (N)". All text increased ~30% (tick labels 11 pt, axis labels 13 pt, panel letters 15 pt; figure width 17 cm).\n\n')
+    f.write('**Fig 4** (comment 23): same ~30% text increase; shared row-y-axis preserved.\n\n')
+    f.write('**Fig 7** (comment 27): n per phenotype printed under each x-axis label ("Sustained high\\nn = 27", etc.). Significance brackets drawn for every Tukey pair with p < 0.05, labelled with formatted p ("p < 0.001", "p = 0.024"). Colours and phenotype order unchanged. Brackets actually drawn per panel:\n\n')
+    br = load('round3/fig7_brackets_drawn.csv')
+    if br is not None:
+        f.write(br.to_markdown(index=False) + '\n\n')
+
 print(f'Written {md}')

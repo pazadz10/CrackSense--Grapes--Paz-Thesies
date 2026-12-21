@@ -1,0 +1,13 @@
+outcome,group1,group2,meandiff,ci_lo,ci_hi,p_adj,reject
+BerryWeight,Deficit–recovery,Sustained high,1.193,0.642,1.744,0.0,True
+BerryWeight,Deficit–recovery,Sustained low,-0.18,-0.756,0.395,0.7316,False
+BerryWeight,Sustained high,Sustained low,-1.373,-1.829,-0.917,0.0,True
+Firmness,Deficit–recovery,Sustained high,0.771,0.323,1.219,0.0003,True
+Firmness,Deficit–recovery,Sustained low,0.076,-0.394,0.547,0.9193,False
+Firmness,Sustained high,Sustained low,-0.694,-1.064,-0.325,0.0001,True
+HealthyPct,Deficit–recovery,Sustained high,-10.073,-24.278,4.131,0.2113,False
+HealthyPct,Deficit–recovery,Sustained low,3.08,-11.826,17.987,0.8727,False
+HealthyPct,Sustained high,Sustained low,13.154,1.438,24.87,0.0243,True
+Severity,Deficit–recovery,Sustained high,0.226,-0.111,0.562,0.2483,False
+Severity,Deficit–recovery,Sustained low,-0.089,-0.443,0.264,0.8162,False
+Severity,Sustained high,Sustained low,-0.315,-0.593,-0.037,0.0227,True

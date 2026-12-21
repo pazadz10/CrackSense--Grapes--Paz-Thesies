@@ -1,0 +1,13 @@
+target,split,test_year,feature_set,best_model,labels,cm
+SWP,A,2023,sensor,RandomForest,Deficit–recovery|Sustained high|Sustained low,"[[0, 0, 0], [1, 3, 5], [1, 0, 6]]"
+SWP,A,2023,manual,RandomForest,Deficit–recovery|Sustained high|Sustained low,"[[0, 0, 0], [4, 4, 1], [0, 0, 7]]"
+SWP,A,2023,sensor+manual,XGBoost,Deficit–recovery|Sustained high|Sustained low,"[[0, 0, 0], [3, 5, 1], [0, 0, 7]]"
+SWP,B,2025,sensor,GradientBoosting,Deficit–recovery|Sustained high|Sustained low,"[[0, 6, 0], [0, 4, 3], [0, 3, 4]]"
+SWP,B,2025,manual,LogReg,Deficit–recovery|Sustained high|Sustained low,"[[5, 0, 1], [4, 1, 2], [0, 0, 7]]"
+SWP,B,2025,sensor+manual,RandomForest,Deficit–recovery|Sustained high|Sustained low,"[[2, 3, 1], [2, 4, 1], [0, 0, 7]]"
+SC,A,2023,sensor,RandomForest,Intermediate|High conductance|Low conductance,"[[2, 1, 0], [3, 2, 0], [6, 0, 2]]"
+SC,A,2023,manual,LogReg,Intermediate|High conductance|Low conductance,"[[0, 3, 0], [0, 5, 0], [0, 0, 8]]"
+SC,A,2023,sensor+manual,GradientBoosting,Intermediate|High conductance|Low conductance,"[[1, 2, 0], [1, 4, 0], [2, 0, 6]]"
+SC,B,2025,sensor,XGBoost,Intermediate|High conductance|Low conductance,"[[1, 3, 4], [0, 3, 4], [1, 0, 4]]"
+SC,B,2025,manual,XGBoost,Intermediate|High conductance|Low conductance,"[[5, 1, 2], [2, 4, 1], [2, 0, 3]]"
+SC,B,2025,sensor+manual,XGBoost,Intermediate|High conductance|Low conductance,"[[5, 1, 2], [1, 5, 1], [1, 1, 3]]"

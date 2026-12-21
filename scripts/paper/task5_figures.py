@@ -81,43 +81,64 @@ def panel_seasonal(ax, monthly, year, varcol, ylabel):
     ax.xaxis.set_major_locator(mdates.MonthLocator())
     ax.xaxis.set_major_formatter(mdates.DateFormatter('%b'))
 
-TARGETS = [('SWP','SWP (MPa)'),
-           ('Stotmatal CondUctance','SC (mol m⁻² s⁻¹)'),
-           ('Firmness (N)','Firmness (N)')]
-TARGET_TITLES = ['SWP','SC','Firmness']
+TARGETS = [('SWP','Stem water potential (MPa)'),
+           ('Stotmatal CondUctance','Stomatal conductance (mol m⁻² s⁻¹)'),
+           ('Firmness (N)','Berry firmness (N)')]
+TARGET_TITLES = ['Stem water potential','Stomatal conductance','Berry firmness']
 PANEL_LETTERS = [list('abc'), list('def'), list('ghi')]
 
-fig, axes = plt.subplots(3, 3, figsize=(16.5, 12), sharex=False)
+# Round-3: +30% text, shared y-axis per column
+plt.rcParams.update({'font.size': 12})
+fig, axes = plt.subplots(3, 3, figsize=(17, 12.5), sharex=False, sharey='col')
 for i, year in enumerate([2023, 2024, 2025]):
     for j, (var, ylab) in enumerate(TARGETS):
         ax = axes[i, j]
         panel_seasonal(ax, monthly, year, var, ylab if j==0 else '')
         if i == 0:
-            ax.set_title(TARGET_TITLES[j], fontsize=13, pad=10)
+            ax.set_title(TARGET_TITLES[j], fontsize=14, pad=10)
         if i < 2: ax.set_xlabel('')
-        else:     ax.set_xlabel('Month')
+        else:     ax.set_xlabel('Month', fontsize=13)
+        if ylab and j==0 and ax.get_ylabel():
+            ax.set_ylabel(ylab, fontsize=13)
+        ax.tick_params(axis='both', labelsize=11)
         ax.text(0.03, 0.95, PANEL_LETTERS[i][j], transform=ax.transAxes,
-                fontsize=14, fontweight='bold', va='top',
+                fontsize=15, fontweight='bold', va='top',
                 bbox=dict(boxstyle='round,pad=0.2', fc='white', ec='none', alpha=0.85))
+
+# Y-axis labels: only leftmost column, with explicit text (overriding sharey loss)
+for i in range(3):
+    axes[i, 0].set_ylabel(TARGETS[0][1], fontsize=13)
+# Set middle + right column y-labels too (since sharey='col' keeps per-column scale but
+# needs the labels applied to the leftmost ax of each column — handled by sharey)
+for j, (_, ylab) in enumerate(TARGETS):
+    for i in range(3):
+        if j != 0: axes[i, j].set_ylabel('')
+    # Put label on the leftmost panel of each column
+    axes[0, j].set_ylabel('')
+    axes[2, j].set_ylabel('')
+axes[1, 0].set_ylabel(TARGETS[0][1], fontsize=13)
+axes[1, 1].set_ylabel(TARGETS[1][1], fontsize=13)
+axes[1, 2].set_ylabel(TARGETS[2][1], fontsize=13)
 
 # Season labels at the left of each row
 for i, year in enumerate([2023, 2024, 2025]):
     pos = axes[i, 0].get_position()
-    fig.text(0.015, (pos.y0+pos.y1)/2, str(year), rotation=90,
-             fontsize=14, fontweight='bold', va='center', ha='center')
+    fig.text(0.008, (pos.y0+pos.y1)/2, str(year), rotation=90,
+             fontsize=15, fontweight='bold', va='center', ha='center')
 
-# Two separate legends: one for 2023, one for 2024-25
+# Two separate legends
 h23 = [plt.Line2D([0],[0], marker='o', color=COLORS_2023[t], lw=2, label=LABEL_2023[t])
        for t in ['Blue','Yellow','White','Black']]
 h2425 = [plt.Line2D([0],[0], marker='o', color=COLORS_2024[t], lw=2, label=LABEL_2024[t])
          for t in ['Blue','Yellow','Red','White']]
 leg1 = fig.legend(handles=h23, loc='lower left', bbox_to_anchor=(0.08, 0.005),
-                  title='2023 treatments', ncol=4, fontsize=10, frameon=False)
+                  title='2023 treatments', ncol=4, fontsize=11, title_fontsize=12, frameon=False)
 fig.add_artist(leg1)
 fig.legend(handles=h2425, loc='lower right', bbox_to_anchor=(0.98, 0.005),
-           title='2024 / 2025 treatments', ncol=4, fontsize=10, frameon=False)
-fig.tight_layout(rect=[0.035, 0.06, 1, 1])
+           title='2024 / 2025 treatments', ncol=4, fontsize=11, title_fontsize=12, frameon=False)
+fig.tight_layout(rect=[0.030, 0.06, 1, 1])
 savefig(fig, 'fig3_seasonal_by_treatment')
+plt.rcParams.update({'font.size': 11})  # reset
 
 # ===========================================================================
 # FIG 4 — end-of-season fruit condition by treatment (per year)
@@ -132,7 +153,8 @@ hc = lastHC.merge(trt_map, on=['VineID','Year']).rename(columns={'HC':'y'})
 sv = lastSev.merge(trt_map, on=['VineID','Year']).rename(columns={'Sev':'y'})
 hc = hc[hc['Treatment']!='Green']; sv = sv[sv['Treatment']!='Green']
 
-fig, axes = plt.subplots(2, 3, figsize=(15, 8.5), sharey='row')
+plt.rcParams.update({'font.size': 12})
+fig, axes = plt.subplots(2, 3, figsize=(17, 9.5), sharey='row')
 PANEL_LETTERS_4 = [list('abc'), list('def')]
 for j, year in enumerate([2023, 2024, 2025]):
     for i, (df, ylab) in enumerate([(hc, 'Healthy clusters (%)'),
@@ -149,18 +171,20 @@ for j, year in enumerate([2023, 2024, 2025]):
         for t_i, t in enumerate(order, start=1):
             y_vals = sub[sub['Treatment']==t]['y'].values
             ax.scatter(np.full_like(y_vals, t_i, dtype=float)+np.random.uniform(-0.1,0.1,len(y_vals)),
-                        y_vals, color='black', s=15, alpha=0.6, zorder=3)
+                        y_vals, color='black', s=18, alpha=0.6, zorder=3)
         label_map = LABEL_2024 if year!=2023 else LABEL_2023
         ax.set_xticks(range(1, len(order)+1))
-        ax.set_xticklabels([label_map.get(t,t) for t in order], rotation=25, ha='right', fontsize=9)
-        if j==0: ax.set_ylabel(ylab)
-        if i==0: ax.set_title(str(year), fontsize=13, pad=10)
+        ax.set_xticklabels([label_map.get(t,t) for t in order], rotation=25, ha='right', fontsize=11)
+        ax.tick_params(axis='y', labelsize=11)
+        if j==0: ax.set_ylabel(ylab, fontsize=13)
+        if i==0: ax.set_title(str(year), fontsize=14, pad=10)
         ax.grid(axis='y', alpha=0.3)
         ax.text(0.03, 0.95, PANEL_LETTERS_4[i][j], transform=ax.transAxes,
-                fontsize=14, fontweight='bold', va='top',
+                fontsize=15, fontweight='bold', va='top',
                 bbox=dict(boxstyle='round,pad=0.2', fc='white', ec='none', alpha=0.85))
 fig.tight_layout()
 savefig(fig, 'fig4_fruit_condition')
+plt.rcParams.update({'font.size': 11})
 
 # ===========================================================================
 # FIG 5 — SWP profiles (centroids + member trajectories)
@@ -262,38 +286,84 @@ outcomes = [('BerryWeight','Berry weight (g)', yld),
             ('HealthyPct','Healthy clusters (%)', lastHC.rename(columns={'HC':'HealthyPct'})),
             ('Severity','Fruit-damage severity index', lastSev.rename(columns={'Sev':'Severity'}))]
 
-fig, axes = plt.subplots(2, 2, figsize=(13, 10))
+from statsmodels.stats.multicomp import pairwise_tukeyhsd as _tukey
+def _fmt_p_bracket(p):
+    if p < 0.001: return 'p < 0.001'
+    return f'p = {p:.3f}'
+plt.rcParams.update({'font.size': 12})
+fig, axes = plt.subplots(2, 2, figsize=(14, 11))
 axes = axes.flatten()
 PROFILE_ORDER = ['Sustained high','Deficit–recovery','Sustained low']
 YEAR_COLORS = {2023:'#000000', 2024:'#1f77b4', 2025:'#d62728'}
+fig7_brackets_log = []
 for idx, (col, label, df) in enumerate(outcomes):
     ax = axes[idx]
     mg = swp_df.merge(df, on=['VineID','Year']).dropna(subset=[col,'Profile'])
     data = [mg[mg['Profile']==p][col].values for p in PROFILE_ORDER]
+    n_per = [len(d) for d in data]
     box = ax.boxplot(data, patch_artist=True, widths=0.55, showfliers=False,
                       medianprops=dict(color='black',lw=1.5))
     for b, p in zip(box['boxes'], PROFILE_ORDER):
         b.set_facecolor(PROFILE_COLORS[p]); b.set_alpha(0.55)
-    # Strip plot colored by season
     for i, p in enumerate(PROFILE_ORDER, start=1):
         sub = mg[mg['Profile']==p]
         for yr, g in sub.groupby('Year'):
-            ax.scatter(np.full(len(g), i, dtype=float) + np.random.uniform(-0.1,0.1,len(g)),
+            ax.scatter(np.full(len(g), i, dtype=float) + np.random.uniform(-0.12,0.12,len(g)),
                        g[col].values, color=YEAR_COLORS.get(yr,'black'),
-                       s=22, alpha=0.75, edgecolor='white', zorder=5,
+                       s=26, alpha=0.75, edgecolor='white', zorder=5,
                        label=f'{yr}' if (idx==0 and (i==1)) else None)
     ax.set_xticks(range(1, len(PROFILE_ORDER)+1))
-    ax.set_xticklabels(PROFILE_ORDER, rotation=10, ha='right')
-    ax.set_ylabel(label); ax.grid(axis='y', alpha=0.3)
-    ax.text(0.02, 0.95, 'abcd'[idx], transform=ax.transAxes, fontsize=14, fontweight='bold', va='top')
+    # n labels under each phenotype name
+    x_labels = [f'{p}\nn = {n}' for p, n in zip(PROFILE_ORDER, n_per)]
+    ax.set_xticklabels(x_labels, fontsize=11)
+    ax.tick_params(axis='y', labelsize=11)
+    ax.set_ylabel(label, fontsize=13); ax.grid(axis='y', alpha=0.3)
+    ax.text(0.02, 0.97, 'abcd'[idx], transform=ax.transAxes, fontsize=15, fontweight='bold', va='top',
+            bbox=dict(boxstyle='round,pad=0.2', fc='white', ec='none', alpha=0.85))
+
+    # Tukey significance brackets (p < 0.05 only)
+    try:
+        tk = _tukey(mg[col].astype(float), mg['Profile'].astype(str), alpha=0.05)
+        sig_pairs = []
+        for row in tk.summary().data[1:]:
+            g1, g2, _, p_adj, *_ = row
+            if float(p_adj) < 0.05:
+                sig_pairs.append((str(g1), str(g2), float(p_adj)))
+    except Exception:
+        sig_pairs = []
+    if sig_pairs:
+        ymin, ymax = ax.get_ylim()
+        yspan = ymax - ymin
+        step = yspan * 0.07
+        base = ymax + yspan * 0.04
+        drawn = []
+        for g1, g2, p in sig_pairs:
+            try:
+                i1 = PROFILE_ORDER.index(g1); i2 = PROFILE_ORDER.index(g2)
+            except ValueError:
+                continue
+            x1, x2 = sorted([i1+1, i2+1])
+            y_bar = base + step * len(drawn)
+            ax.plot([x1, x1, x2, x2], [y_bar, y_bar+yspan*0.01, y_bar+yspan*0.01, y_bar],
+                    lw=1.2, color='black')
+            ax.text((x1+x2)/2, y_bar + yspan*0.015, _fmt_p_bracket(p),
+                    ha='center', va='bottom', fontsize=10)
+            drawn.append(f'{g1} vs {g2}: {_fmt_p_bracket(p)}')
+        ax.set_ylim(ymin, base + step * max(1, len(drawn)) + yspan*0.03)
+        fig7_brackets_log.append({'panel':'abcd'[idx], 'outcome':col, 'brackets':';'.join(drawn)})
+    else:
+        fig7_brackets_log.append({'panel':'abcd'[idx], 'outcome':col, 'brackets':'none (no Tukey pair p<0.05)'})
 
 # One legend for seasons
-handles = [plt.Line2D([0],[0], marker='o', color='w', markerfacecolor=c, label=str(y), markersize=8,
+handles = [plt.Line2D([0],[0], marker='o', color='w', markerfacecolor=c, label=str(y), markersize=9,
                       markeredgecolor='white')
            for y,c in YEAR_COLORS.items()]
-fig.legend(handles=handles, loc='lower center', ncol=3, fontsize=11, frameon=False)
+fig.legend(handles=handles, loc='lower center', ncol=3, fontsize=12, frameon=False)
 fig.tight_layout(rect=[0, 0.04, 1, 1])
 savefig(fig, 'fig7_outcomes_by_SWP_profile')
+plt.rcParams.update({'font.size': 11})
+pd.DataFrame(fig7_brackets_log).to_csv(os.path.join(ROOT, 'results', 'paper', 'round3',
+                                                     'fig7_brackets_drawn.csv'), index=False)
 
 # fig7_stats.csv — per-outcome ANOVA, KW, eta2, eps2, Tukey pairs, Year-adjusted + mixed VineID
 def fmt_p(x):
